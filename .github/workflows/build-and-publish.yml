@@ -59,9 +59,10 @@ jobs:
             subdir: linux-64
           - os: ubuntu-24.04-arm
             subdir: linux-aarch64
-          # macos-14, not macos-15: on 2026-12-01 macos-15 arm64 jobs were repeatedly dropped
-          # unstarted ("not acquired by Runner ... capacity constraints").
-          - os: macos-14
+          # macos-latest, not macos-15: on 2026-12-01 macos-15 arm64 jobs were repeatedly dropped
+          # unstarted ("not acquired by Runner ... capacity constraints"), while breseq's own CI got
+          # a macos-latest runner. macos-14 is no longer supported by GitHub.
+          - os: macos-latest
             subdir: osx-arm64
           - os: macos-15-intel
             subdir: osx-64
