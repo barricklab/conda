@@ -59,7 +59,9 @@ jobs:
             subdir: linux-64
           - os: ubuntu-24.04-arm
             subdir: linux-aarch64
-          - os: macos-15
+          # macos-14, not macos-15: on 2026-12-01 macos-15 arm64 jobs were repeatedly dropped
+          # unstarted ("not acquired by Runner ... capacity constraints").
+          - os: macos-14
             subdir: osx-arm64
           - os: macos-15-intel
             subdir: osx-64
