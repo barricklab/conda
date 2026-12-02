@@ -5,7 +5,7 @@
    Version and build_string both derive from the upstream SHA, so without this in the build
    string a recipe-only rebuild would produce a filename already in the channel, and
    publish_channel.sh would decline to overwrite it. #}
-{% set build_number = 3 %}
+{% set build_number = 4 %}
 
 package:
   name: breseq-prerelease
