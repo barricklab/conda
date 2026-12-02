@@ -44,9 +44,12 @@ requirements:
     - bowtie2 2.5.5.*
     - gnuplot 6.0.4.*
     - phylip 3.697.*
+    # dev138 (CNery 3c6cfc4): no false copy-number gains at ordinary read depth. CNery now measures
+    # how correlated neighbouring windows are where it used to assume independence (long reads, a
+    # coverage trend, a short replicon), and gives windows far from the genome's GC their real spread.
     # dev130 (CNery efda950): a sequence with no window free of repeat coverage gets no copy-number
     # call, rather than CN 0, which breseq reported as a deletion-level CN item.
-    - cnery-prerelease >=0.1.0.dev130
+    - cnery-prerelease >=0.1.0.dev138
 
 test:
   commands:
