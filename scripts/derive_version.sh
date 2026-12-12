@@ -29,8 +29,10 @@ git clone --quiet --filter=blob:none --no-checkout "${URL}" "${WORK}/src"
 # rejects outright in a version.
 TAG=$(git -C "${WORK}/src" describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*' "${SHA}" 2>/dev/null || echo "")
 
-# Second gate, in case a future tag slips through the glob: a release tag is a plain dotted number.
-if [[ -n "${TAG}" && ! "${TAG}" =~ ^v[0-9]+(\.[0-9]+)*$ ]]; then
+# Second gate, in case a future tag slips through the glob: a release tag is a plain dotted number,
+# optionally with a PEP 440 pre-release suffix (v1.0.0b1, v1.0.0rc2, v1.0.0a1). Those are what the
+# prerelease builds are rooted at between releases; conda orders them a < b < rc < final.
+if [[ -n "${TAG}" && ! "${TAG}" =~ ^v[0-9]+(\.[0-9]+)*((a|b|rc)[0-9]+)?$ ]]; then
   echo "Ignoring non-release tag: ${TAG}" >&2
   TAG=""
 fi
@@ -49,11 +51,12 @@ fi
 
 SHORT=$(git -C "${WORK}/src" rev-parse --short=8 "${SHA}")
 
-if [[ "${COUNT}" == "0" ]]; then
-  VERSION="${BASE}"
-else
-  VERSION="${BASE}.dev${COUNT}+g${SHORT}"
-fi
+# Always .dev<count>, even on the tagged commit itself (.dev0). A bare BASE would sort ABOVE every
+# later BASE.devN, so the build made at a fresh tag would outrank all the nightlies after it and
+# conda would keep installing it. With .devN throughout, versions rise with the commit count and
+# from one tag to the next (0.40.1.dev555 < 1.0.0b1.dev0 < 1.0.0b1.dev1 < 1.0.0b2.dev0 < 1.0.0rc1.dev0
+# < 1.0.0.dev0 under conda's VersionOrder).
+VERSION="${BASE}.dev${COUNT}+g${SHORT}"
 
 echo "version=${VERSION}"
 echo "build_string=g${SHORT}"
